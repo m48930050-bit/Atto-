@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>Atto – To'lov tizimi</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:'Segoe UI',system-ui,sans-serif}
+:root{--g:#00C853;--g2:#00A846;--g3:#E8F5E9;--dark:#1B1F2E;--text:#1B1F2E;--sub:#8A94A6;--border:#EDF0F5;--bg:#F5F7FA;--red:#F44336;--blue:#2196F3;--gold:#FFC107;--r:18px;--sh:0 2px 16px rgba(0,0,0,.08)}
+html,body{height:100%;background:var(--bg);overflow:hidden}
+/* ─── SHELL ─── */
+#app{width:100%;max-width:430px;margin:0 auto;height:100vh;display:flex;flex-direction:column;position:relative;background:var(--bg);overflow:hidden;box-shadow:0 0 60px rgba(0,0,0,.15)}
+/* ─── VIEWS ─── */
+.view{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);transition:transform .32s cubic-bezier(.4,0,.2,1);transform:translateX(100%);z-index:1}
+.view.active{transform:translateX(0);z-index:2}
+.view.home{transform:none}
+/* ─── SPLASH ─── */
+#vSplash{background:linear-gradient(160deg,#00C853 0%,#00A846 55%,#006E2E 100%);align-items:center;justify-content:center;gap:16px;z-index:10;transform:none}
+.sp-logo{width:96px;height:96px;background:rgba(255,255,255,.18);border-radius:26px;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.28);backdrop-filter:blur(8px)}
+.sp-logo svg{width:56px;height:56px}
+.sp-t{font-size:36px;font-weight:900;color:#fff;letter-spacing:-1px}
+.sp-s{font-size:15px;color:rgba(255,255,255,.75)}
+.sp-bar{width:56px;height:3px;background:rgba(255,255,255,.2);border-radius:2px;margin-top:44px;overflow:hidden}
+.sp-bar::after{content:'';display:block;height:100%;width:45%;background:#fff;border-radius:2px;animation:ld 1.1s ease-in-out infinite}
+@keyframes ld{0%{margin-left:-45%}100%{margin-left:100%}}
+
+/* ─── AUTH ─── */
+#vAuth{background:linear-gradient(160deg,#00C853 0%,#00A846 38%,var(--bg) 38%)}
+.auth-wrap{flex:1;display:flex;flex-direction:column;padding:0 20px 30px;overflow-y:auto}
+.auth-top{height:160px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px}
+.auth-top .logo{width:58px;height:58px;background:#fff;border-radius:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(0,0,0,.12)}
+.auth-top .logo span{font-size:28px;font-weight:900;color:var(--g)}
+.auth-card{background:#fff;border-radius:24px;padding:26px 20px;box-shadow:var(--sh)}
+.auth-card h2{font-size:20px;font-weight:800;text-align:center;margin-bottom:4px}
+.auth-card p{font-size:13px;color:var(--sub);text-align:center;margin-bottom:20px}
+.tabs{display:flex;background:var(--bg);border-radius:12px;padding:4px;gap:4px;margin-bottom:22px}
+.tab{flex:1;padding:9px;text-align:center;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;color:var(--sub);transition:.2s}
+.tab.on{background:#fff;color:var(--g);box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.f{margin-bottom:13px}
+.f label{display:block;font-size:11px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.f input{width:100%;border:1.5px solid var(--border);border-radius:12px;padding:13px 14px;font-size:15px;color:var(--text);outline:none;transition:border-color .2s;background:#FAFBFC}
+.f input:focus{border-color:var(--g);background:#fff}
+.f .hint{font-size:11px;color:var(--sub);margin-top:5px;line-height:1.5}
+.gbtn{width:100%;padding:15px;border:none;border-radius:14px;font-size:16px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#00C853,#00A846);color:#fff;box-shadow:0 6px 20px rgba(0,200,83,.3);margin-top:4px;transition:.15s;letter-spacing:.2px}
+.gbtn:active{transform:scale(.98)}
+.or{text-align:center;color:var(--sub);font-size:13px;margin:14px 0;position:relative}
+.or::before,.or::after{content:'';position:absolute;top:50%;width:38%;height:1px;background:var(--border)}
+.or::before{left:0}.or::after{right:0}
+
+/* ─── HOME ─── */
+#vHome{overflow:hidden}
+.home-scroll{flex:1;overflow-y:auto;padding-bottom:80px}
+/* header */
+.h-head{background:linear-gradient(135deg,#00C853 0%,#00A846 100%);padding:18px 20px 82px;position:relative}
+.h-row{display:flex;align-items:center;justify-content:space-between}
+.h-hi{color:rgba(255,255,255,.8);font-size:13px}
+.h-name{color:#fff;font-size:20px;font-weight:800;margin-top:2px}
+.h-actions{display:flex;gap:9px}
+.h-btn{width:40px;height:40px;background:rgba(255,255,255,.18);border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;font-size:19px;position:relative;color:#fff}
+.h-dot{position:absolute;top:8px;right:8px;width:6px;height:6px;background:#FF5252;border-radius:50%;border:1.5px solid var(--g)}
+
+/* card */
+.carea{padding:0 16px;margin-top:-68px;position:relative;z-index:5;margin-bottom:14px}
+.acard{background:linear-gradient(135deg,#0D1B3E 0%,#1A3566 50%,#0D1B3E 100%);border-radius:22px;padding:22px 20px;color:#fff;position:relative;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.28);min-height:188px}
+.acard::before{content:'';position:absolute;top:-50px;right:-50px;width:180px;height:180px;border-radius:50%;background:rgba(0,200,83,.1)}
+.acard::after{content:'';position:absolute;bottom:-60px;left:10px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.04)}
+.ac-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px}
+.ac-brand{font-size:22px;font-weight:900;letter-spacing:.5px;color:var(--g);line-height:1}
+.ac-type{font-size:10px;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:1.2px;margin-top:3px}
+.ac-chip{width:34px;height:25px;background:linear-gradient(135deg,#F0C040,#C8961E);border-radius:5px}
+.ac-num{font-size:18px;letter-spacing:4px;font-family:'Courier New',monospace;margin-bottom:16px;color:rgba(255,255,255,.9)}
+.ac-bot{display:flex;justify-content:space-between;align-items:flex-end}
+.ac-lbl{font-size:9px;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px}
+.ac-val{font-size:13px;font-weight:700}
+.ac-bal{font-size:30px;font-weight:900;text-align:right;letter-spacing:-1px}
+.ac-cur{font-size:11px;color:rgba(255,255,255,.5);text-align:right;margin-top:1px}
+/* no card */
+.nc{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:144px;gap:10px}
+.nc p{font-size:14px;color:rgba(255,255,255,.65);text-align:center}
+.nc-btn{background:rgba(0,200,83,.25);border:1.5px dashed rgba(0,200,83,.6);color:#00E676;border-radius:12px;padding:9px 22px;font-size:14px;font-weight:700;cursor:pointer;transition:.2s}
+.nc-btn:active{transform:scale(.97)}
+
+/* stats */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 4px}
+.sbox{background:#fff;border-radius:16px;padding:14px 16px;box-shadow:var(--sh)}
+.sbox-l{font-size:11px;color:var(--sub);font-weight:700;margin-bottom:4px}
+.sbox-v{font-size:18px;font-weight:900}
+.sbox-v.gr{color:var(--g)}.sbox-v.rd{color:var(--red)}
+
+/* quick */
+.sec{padding:16px 16px 0}
+.sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sec-t{font-size:13px;font-weight:800;color:var(--sub);text-transform:uppercase;letter-spacing:.6px}
+.sec-a{font-size:12px;color:var(--g);font-weight:700;cursor:pointer}
+.qgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.qbtn{background:#fff;border-radius:16px;padding:14px 6px 12px;text-align:center;cursor:pointer;box-shadow:var(--sh);transition:.15s;border:none;position:relative;overflow:hidden}
+.qbtn:active{transform:scale(.94)}
+.qbtn::after{content:'';position:absolute;inset:0;background:rgba(0,200,83,.1);opacity:0;transition:.2s}
+.qbtn:active::after{opacity:1}
+.qi{font-size:28px;display:block;margin-bottom:5px}
+.ql{font-size:11px;font-weight:700;color:var(--text);line-height:1.2}
+.qp{font-size:10px;color:var(--g);font-weight:700;margin-top:2px}
+
+/* banner */
+.banner{margin:14px 16px;background:linear-gradient(135deg,#1A3566,#0D1B3E);border-radius:18px;padding:16px;display:flex;align-items:center;gap:14px;box-shadow:var(--sh)}
+.banner-txt h4{color:#fff;font-size:14px;font-weight:800;margin-bottom:3px}
+.banner-txt p{color:rgba(255,255,255,.6);font-size:12px}
+.banner-icon{font-size:36px;flex-shrink:0}
+
+/* tx */
+.txl{display:flex;flex-direction:column;gap:8px}
+.txi{background:#fff;border-radius:16px;padding:13px 14px;display:flex;align-items:center;gap:12px;box-shadow:var(--sh);animation:fu .28s ease}
+@keyframes fu{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.txic{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.txic.bus{background:#E8F5E9}.txic.metro{background:#FCE4EC}.txic.income{background:#E3F2FD}.txic.other{background:#FFF3E0}
+.txi-inf{flex:1;min-width:0}
+.txi-n{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.txi-d{font-size:11px;color:var(--sub);margin-top:2px}
+.txi-a{font-size:15px;font-weight:900;flex-shrink:0}
+.txi-a.out{color:var(--red)}.txi-a.inn{color:var(--g)}
+.empty{text-align:center;padding:36px 20px;color:var(--sub)}
+.empty span{display:block;font-size:44px;margin-bottom:10px}
+
+/* ─── BOTTOM NAV ─── */
+.bnav{background:#fff;border-top:1.5px solid var(--border);display:flex;flex-shrink:0;box-shadow:0 -4px 20px rgba(0,0,0,.06)}
+.ni{flex:1;padding:10px 0 8px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;transition:.15s;border:none;background:none}
+.ni:active{background:var(--bg)}
+.ni-ic{font-size:23px;line-height:1}
+.ni-lb{font-size:10px;font-weight:700;color:var(--sub)}
+.ni.on .ni-lb{color:var(--g)}
+.ni-bar{width:20px;height:3px;background:var(--g);border-radius:2px;display:none}
+.ni.on .ni-bar{display:block}
+
+/* ─── INNER VIEWS ─── */
+.iv-head{background:#fff;padding:14px 16px;display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--border);flex-shrink:0}
+.back{width:36px;height:36px;border-radius:10px;background:var(--bg);display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;font-size:18px;color:var(--text)}
+.iv-t{font-size:17px;font-weight:800}
+.iv-body{flex:1;overflow-y:auto;padding:16px}
+
+/* profile */
+.prof-head{background:linear-gradient(135deg,#00C853,#00A846);padding:28px 20px 24px;text-align:center;color:#fff}
+.prof-av{width:72px;height:72px;background:rgba(255,255,255,.2);border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:34px;margin:0 auto 12px;border:2px solid rgba(255,255,255,.3)}
+.prof-name{font-size:20px;font-weight:800;margin-bottom:4px}
+.prof-ph{font-size:13px;opacity:.8}
+.tg-chip{background:rgba(255,255,255,.18);border-radius:20px;padding:4px 14px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:5px;margin-top:8px;cursor:pointer}
+.plist{background:#fff;border-radius:18px;overflow:hidden;box-shadow:var(--sh);margin:16px}
+.pli{display:flex;align-items:center;gap:14px;padding:15px;border-bottom:1px solid var(--border);cursor:pointer;transition:.15s}
+.pli:last-child{border-bottom:none}
+.pli:active{background:var(--bg)}
+.pli-ic{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.pli-txt{flex:1}
+.pli-l{font-size:14px;font-weight:700}
+.pli-s{font-size:12px;color:var(--sub);margin-top:2px}
+.pli-r{color:var(--sub);font-size:20px}
+.badge-ok{background:#E8F5E9;color:#00A846;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px}
+.badge-no{background:#FCE4EC;color:#E53935;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px}
+
+/* ─── MODAL ─── */
+.moverlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.moverlay.open{display:flex;animation:fdi .2s}
+@keyframes fdi{from{opacity:0}to{opacity:1}}
+.msheet{background:#fff;border-radius:24px 24px 0 0;padding:22px 20px 36px;width:100%;max-width:430px;animation:slu .3s ease}
+@keyframes slu{from{transform:translateY(100%)}to{transform:none}}
+.mhandle{width:38px;height:4px;background:#E0E0E0;border-radius:2px;margin:0 auto 20px}
+.mclose{float:right;background:none;border:none;font-size:22px;cursor:pointer;color:var(--sub);margin:-4px 0}
+.mt{font-size:18px;font-weight:800;margin-bottom:18px}
+
+/* ─── TAP SCREEN ─── */
+#tapScreen{position:fixed;inset:0;z-index:100;background:linear-gradient(160deg,#00C853 0%,#00A846 60%,#006E2E 100%);display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+#tapScreen.show{display:flex;animation:fdi .25s}
+.ts-top{text-align:center}
+.ts-ic{font-size:72px;animation:pu 1s ease infinite}
+@keyframes pu{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.ts-title{color:#fff;font-size:24px;font-weight:900;margin-top:14px}
+.ts-sub{color:rgba(255,255,255,.75);font-size:14px;margin-top:6px}
+.ts-card{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:20px 28px;text-align:center;min-width:260px}
+.ts-lbl{color:rgba(255,255,255,.65);font-size:12px;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+.ts-amt{color:#fff;font-size:38px;font-weight:900;letter-spacing:-1px}
+.ts-bal{color:rgba(255,255,255,.65);font-size:13px;margin-top:6px}
+.ts-check{width:64px;height:64px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 8px 30px rgba(0,0,0,.2);animation:pop .4s .3s both cubic-bezier(.175,.885,.32,1.275)}
+@keyframes pop{from{transform:scale(0);opacity:0}to{transform:none;opacity:1}}
+
+/* ─── TOAST ─── */
+#toasts{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;width:90%;max-width:360px;pointer-events:none}
+.tst{background:#1B1F2E;color:#fff;border-radius:14px;padding:12px 16px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:10px;box-shadow:0 8px 28px rgba(0,0,0,.22);animation:fu .3s ease;pointer-events:auto}
+.tst.ok{background:#00A846}.tst.err{background:#E53935}.tst.inf{background:#1565C0}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- SPLASH -->
+<div class="view active" id="vSplash">
+  <div class="sp-logo">
+    <svg viewBox="0 0 56 56" fill="none"><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-size="30" font-weight="900" fill="#fff">A</text></svg>
+  </div>
+  <div class="sp-t">atto</div>
+  <div class="sp-s">Tezkor to'lov tizimi</div>
+  <div class="sp-bar"></div>
+</div>
+
+<!-- AUTH -->
+<div class="view" id="vAuth">
+  <div class="auth-wrap">
+    <div class="auth-top">
+      <div class="logo"><span>A</span></div>
+    </div>
+    <div class="auth-card">
+      <h2>Atto</h2>
+      <p>Avtobus, metro va ko'p narsa</p>
+      <div class="tabs">
+        <div class="tab on" onclick="authTab('login')">Kirish</div>
+        <div class="tab" onclick="authTab('reg')">Ro'yxat</div>
+      </div>
+
+      <div id="fLogin">
+        <div class="f"><label>Telefon raqam</label><input type="tel" id="lPhone" placeholder="+998 90 000 00 00"/></div>
+        <div class="f"><label>Parol</label><input type="password" id="lPass" placeholder="••••••"/></div>
+        <button class="gbtn" onclick="doLogin()">Kirish →</button>
+        <div class="or">yoki</div>
+        <button class="gbtn" style="background:linear-gradient(135deg,#1A3566,#0D1B3E);box-shadow:0 6px 20px rgba(13,27,62,.3)" onclick="authTab('reg')">Ro'yxatdan o'tish</button>
+      </div>
+
+      <div id="fReg" style="display:none">
+        <div class="f"><label>Ism Familiya</label><input type="text" id="rName" placeholder="Jasur Karimov"/></div>
+        <div class="f"><label>Telefon raqam</label><input type="tel" id="rPhone" placeholder="+998 90 000 00 00"/></div>
+        <div class="f"><label>Parol</label><input type="password" id="rPass" placeholder="Kamida 4 ta belgi"/></div>
+        <div class="f">
+          <label>Telegram Chat ID</label>
+          <input type="text" id="rTg" placeholder="123456789"/>
+          <div class="hint">📌 @userinfobot ga /start yuboring — ID ko'rinadi<br>Barcha SMS shu ID ga keladi</div>
+        </div>
+        <button class="gbtn" onclick="doReg()">Ro'yxatdan o'tish →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HOME -->
+<div class="view home" id="vHome">
+  <div class="home-scroll">
+    <!-- Header -->
+    <div class="h-head">
+      <div class="h-row">
+        <div>
+          <div class="h-hi" id="greeting">Assalomu alaykum 👋</div>
+          <div class="h-name" id="hName">—</div>
+        </div>
+        <div class="h-actions">
+          <button class="h-btn" onclick="goView('vNotif')">🔔<span class="h-dot" id="ndot" style="display:none"></span></button>
+          <button class="h-btn" onclick="goView('vProfile')">👤</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card -->
+    <div class="carea">
+      <div class="acard">
+        <div id="nc" class="nc">
+          <p>Kartangiz ulanmagan</p>
+          <button class="nc-btn" onclick="openModal('mCard')">+ Karta ulash</button>
+        </div>
+        <div id="cc" style="display:none">
+          <div class="ac-top">
+            <div><div class="ac-brand">atto</div><div class="ac-type">Atto Card</div></div>
+            <div class="ac-chip"></div>
+          </div>
+          <div class="ac-num" id="cNum">•••• •••• •••• ••••</div>
+          <div class="ac-bot">
+            <div><div class="ac-lbl">Egasi</div><div class="ac-val" id="cOwner">—</div></div>
+            <div><div class="ac-lbl" style="text-align:right">Balans</div><div class="ac-bal" id="cBal">0</div><div class="ac-cur">so'm</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="sbox"><div class="sbox-l">📥 Kirim</div><div class="sbox-v gr" id="sIn">0 so'm</div></div>
+      <div class="sbox"><div class="sbox-l">📤 Chiqim</div><div class="sbox-v rd" id="sOut">0 so'm</div></div>
+    </div>
+
+    <!-- Quick -->
+    <div class="sec">
+      <div class="sec-hd"><div class="sec-t">Tezkor to'lov</div></div>
+      <div class="qgrid">
+        <button class="qbtn" onclick="tap('bus')"><span class="qi">🚌</span><div class="ql">Avtobus</div><div class="qp">1 400 so'm</div></button>
+        <button class="qbtn" onclick="tap('metro')"><span class="qi">🚇</span><div class="ql">Metro</div><div class="qp">1 400 so'm</div></button>
+        <button class="qbtn" onclick="openModal('mTopup')"><span class="qi">💳</span><div class="ql">To'ldirish</div><div class="qp">Balans</div></button>
+        <button class="qbtn" onclick="openModal('mCard')"><span class="qi">➕</span><div class="ql">Karta</div><div class="qp">Boshqarish</div></button>
+      </div>
+    </div>
+
+    <!-- Banner -->
+    <div class="banner" onclick="tap('bus')">
+      <div class="banner-icon">🚌</div>
+      <div class="banner-txt"><h4>Avtobus yoki metroga chiqing</h4><p>Bir tugma — SMS darhol Telegramga keladi</p></div>
+    </div>
+
+    <!-- Transactions -->
+    <div class="sec">
+      <div class="sec-hd">
+        <div class="sec-t">So'nggi to'lovlar</div>
+        <div class="sec-a" onclick="goView('vHistory')">Barchasi →</div>
+      </div>
+      <div class="txl" id="txHome"><div class="empty"><span>🧾</span>Hali to'lovlar yo'q</div></div>
+    </div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <div class="bnav">
+    <button class="ni on" onclick="navTo(0)"><div class="ni-ic">🏠</div><div class="ni-lb">Asosiy</div><div class="ni-bar"></div></button>
+    <button class="ni" onclick="navTo(1)"><div class="ni-ic">📋</div><div class="ni-lb">Tarix</div><div class="ni-bar"></div></button>
+    <button class="ni" onclick="navTo(2)"><div class="ni-ic">💳</div><div class="ni-lb">Karta</div><div class="ni-bar"></div></button>
+    <button class="ni" onclick="navTo(3)"><div class="ni-ic">👤</div><div class="ni-lb">Profil</div><div class="ni-bar"></div></button>
+  </div>
+</div>
+
+<!-- HISTORY VIEW -->
+<div class="view" id="vHistory">
+  <div class="iv-head"><button class="back" onclick="goBack()">←</button><div class="iv-t">To'lovlar tarixi</div></div>
+  <div class="iv-body"><div class="txl" id="txAll"></div></div>
+</div>
+
+<!-- PROFILE VIEW -->
+<div class="view" id="vProfile">
+  <div class="prof-head">
+    <div class="prof-av">👤</div>
+    <div class="prof-name" id="pName">—</div>
+    <div class="prof-ph" id="pPhone">—</div>
+    <div class="tg-chip" onclick="testTg()">🤖 <span id="pTg">Telegram ulash</span></div>
+  </div>
+  <div class="plist">
+    <div class="pli" onclick="openModal('mCard')">
+      <div class="pli-ic" style="background:#E8F5E9">💳</div>
+      <div class="pli-txt"><div class="pli-l">Karta boshqarish</div><div class="pli-s">Qo'shish · o'chirish</div></div>
+      <div class="pli-r">›</div>
+    </div>
+    <div class="pli" onclick="openModal('mTopup')">
+      <div class="pli-ic" style="background:#E3F2FD">💰</div>
+      <div class="pli-txt"><div class="pli-l">Balans to'ldirish</div><div class="pli-s">Hisobga pul qo'shish</div></div>
+      <div class="pli-r">›</div>
+    </div>
+    <div class="pli" onclick="testTg()">
+      <div class="pli-ic" style="background:#E3F2FD">🤖</div>
+      <div class="pli-txt"><div class="pli-l">Telegram SMS tekshirish</div><div class="pli-s" id="tgSub">Bot: @Atto_sms_bot</div></div>
+      <div id="tgBadge" class="badge-no">Tekshirilmagan</div>
+    </div>
+    <div class="pli" onclick="logout()">
+      <div class="pli-ic" style="background:#FCE4EC">🚪</div>
+      <div class="pli-txt"><div class="pli-l" style="color:#E53935">Chiqish</div><div class="pli-s">Hisobdan chiqish</div></div>
+      <div class="pli-r">›</div>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIF VIEW -->
+<div class="view" id="vNotif">
+  <div class="iv-head"><button class="back" onclick="goBack()">←</button><div class="iv-t">Bildirishnomalar</div></div>
+  <div class="iv-body"><div class="txl" id="notifList"></div></div>
+</div>
+
+<!-- MODALS -->
+<!-- Card modal -->
+<div class="moverlay" id="mCard" onclick="closeM(event,'mCard')">
+  <div class="msheet" onclick="event.stopPropagation()">
+    <div class="mhandle"></div>
+    <button class="mclose" onclick="closeM(null,'mCard')">✕</button>
+    <div class="mt">💳 Karta ulash</div>
+    <div class="f"><label>Karta raqami (16 raqam)</label><input type="tel" id="cNum2" placeholder="8600 •••• •••• ••••" maxlength="19" oninput="fcmt(this)"/></div>
+    <div class="f"><label>Karta egasining ismi</label><input type="text" id="cOwn2" placeholder="JASUR KARIMOV" style="text-transform:uppercase"/></div>
+    <div class="f"><label>Boshlang'ich balans (so'm)</label><input type="number" id="cBal2" placeholder="Masalan: 150 000"/></div>
+    <button class="gbtn" onclick="saveCard()">Ulash ✅</button>
+  </div>
+</div>
+
+<!-- Topup modal -->
+<div class="moverlay" id="mTopup" onclick="closeM(event,'mTopup')">
+  <div class="msheet" onclick="event.stopPropagation()">
+    <div class="mhandle"></div>
+    <button class="mclose" onclick="closeM(null,'mTopup')">✕</button>
+    <div class="mt">💰 Balans to'ldirish</div>
+    <div class="f"><label>Miqdor (so'm)</label><input type="number" id="tuAmt" placeholder="Masalan: 50 000"/></div>
+    <div class="f"><label>Izoh</label><input type="text" id="tuNote" placeholder="Payme · Click · Naqd"/></div>
+    <button class="gbtn" onclick="doTopup()">To'ldirish ✅</button>
+  </div>
+</div>
+
+<!-- TAP SCREEN -->
+<div id="tapScreen">
+  <div class="ts-top">
+    <div class="ts-ic" id="tsIc">🚌</div>
+    <div class="ts-title" id="tsTitle">To'lov amalga oshirildi!</div>
+    <div class="ts-sub">Telegram botingizga SMS yuborildi 📨</div>
+  </div>
+  <div class="ts-card">
+    <div class="ts-lbl" id="tsLbl">Avtobus to'lovi</div>
+    <div class="ts-amt" id="tsAmt">– 1 400 so'm</div>
+    <div class="ts-bal" id="tsBal">Qolgan: —</div>
+  </div>
+  <div class="ts-check">✅</div>
+</div>
+
+<!-- TOASTS -->
+<div id="toasts"></div>
+</div><!-- /app -->
+
+<script>
+// ══ CONFIG ══════════════════════════════════════════════
+const TOKEN = '8609119186:AAHiVjqsP2h7DrKcEUF-LyV7TO5qqueMqV8';
+const BOT   = '@Atto_sms_bot';
+const PRICE = {bus:1400, metro:1400};
+const TYPES = {
+  bus:    {lbl:'Avtobus',    ic:'🚌', dir:'out'},
+  metro:  {lbl:'Metro',     ic:'🚇', dir:'out'},
+  income: {lbl:'Kirim',     ic:'💵', dir:'in'},
+  other:  {lbl:'Chiqim',    ic:'💸', dir:'out'},
+};
+
+// ══ STORAGE ═════════════════════════════════════════════
+const S = {
+  users:()=>JSON.parse(localStorage.getItem('au')||'[]'),
+  save:u=>localStorage.setItem('au',JSON.stringify(u)),
+  cur:()=>{const id=localStorage.getItem('ac');return S.users().find(u=>u.id===id)||null},
+  upd:u=>{const arr=S.users();const i=arr.findIndex(x=>x.id===u.id);if(i!==-1){arr[i]=u;S.save(arr)}},
+};
+
+// ══ TELEGRAM ════════════════════════════════════════════
+async function tg(chatId, text){
+  if(!chatId||!TOKEN) return false;
+  try{
+    const r=await fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({chat_id:String(chatId),text,parse_mode:'HTML'})
+    });
+    return (await r.json()).ok;
+  }catch{return false;}
+}
+async function testTg(){
+  const u=S.cur();
+  if(!u?.tg){toast('Telegram ID kiritilmagan','err');return;}
+  const ok=await tg(u.tg,
+    `🧪 <b>Atto – Test xabar</b>\n\nSalom, <b>${u.name}</b>!\n\nBot muvaffaqiyatli ulandi ✅\nEndi barcha to'lovlar shu yerga keladi.\n\n<i>— ${BOT}</i>`);
+  if(ok){
+    document.getElementById('tgBadge').className='badge-ok';
+    document.getElementById('tgBadge').textContent='✅ Ulangan';
+    toast('📨 Test SMS yuborildi!','ok');
+  } else toast('❌ ID noto\'g\'ri yoki bot blokda','err');
+}
+async function chkTg(){
+  try{const r=await fetch(`https://api.telegram.org/bot${TOKEN}/getMe`);
+  const d=await r.json();if(d.ok){
+    document.getElementById('tgSub').textContent='Bot: @'+d.result.username;
+    const u=S.cur();if(u?.tg){
+      document.getElementById('tgBadge').className='badge-ok';
+      document.getElementById('tgBadge').textContent='✅ Ulangan';}
+  }}catch{}
+}
+
+// ══ AUTH ════════════════════════════════════════════════
+function authTab(t){
+  document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('on',(t==='login'&&i===0)||(t==='reg'&&i===1)));
+  document.getElementById('fLogin').style.display=t==='login'?'':'none';
+  document.getElementById('fReg').style.display=t==='reg'?'':'none';
+}
+async function doReg(){
+  const name=v('rName'),phone=v('rPhone'),pass=v('rPass'),tgid=v('rTg');
+  if(!name||!phone||!pass){toast('Barcha maydonlarni to\'ldiring','err');return;}
+  const arr=S.users();
+  if(arr.find(u=>u.phone===phone)){toast('Bu raqam ro\'yxatdan o\'tgan','err');return;}
+  const u={id:Date.now().toString(),name,phone,pass,tg:tgid,card:null,txs:[]};
+  arr.push(u);S.save(arr);localStorage.setItem('ac',u.id);
+  await tg(tgid,
+    `🎉 <b>Atto – Xush kelibsiz!</b>\n\n👤 <b>${name}</b>\n📱 ${phone}\n\nRo'yxatdan o'tdingiz!\nKartangizni ulab, tezkor to'lovlarni boshlang 🚌🚇\n\n<i>— ${BOT}</i>`);
+  toast('Ro\'yxat muvaffaqiyatli! SMS kuting 📨','ok');
+  setTimeout(()=>startApp(u),700);
+}
+function doLogin(){
+  const phone=v('lPhone'),pass=v('lPass');
+  const u=S.users().find(u=>u.phone===phone&&u.pass===pass);
+  if(!u){toast('Raqam yoki parol noto\'g\'ri','err');return;}
+  localStorage.setItem('ac',u.id);startApp(u);
+}
+function logout(){if(!confirm('Chiqmoqchimisiz?'))return;localStorage.removeItem('ac');location.reload();}
+
+// ══ APP ═════════════════════════════════════════════════
+function startApp(u){
+  show('vAuth',false);show('vHome',true);renderAll(u);chkTg();
+}
+function renderAll(u){
+  u=u||S.cur();if(!u)return;
+  const h=new Date().getHours();
+  const gr=h<12?'Xayrli tong ☀️':h<17?'Xayrli kun 🌤':h<21?'Xayrli kech 🌇':'Xayrli tun 🌙';
+  document.getElementById('greeting').textContent=gr;
+  document.getElementById('hName').textContent=u.name;
+  document.getElementById('pName').textContent=u.name;
+  document.getElementById('pPhone').textContent=u.phone;
+  document.getElementById('pTg').textContent=u.tg?`ID: ${u.tg} · Tekshirish`:'Telegram ulash';
+
+  const bal=calcBal(u);
+  if(u.card){
+    show2('nc','none');show2('cc','block');
+    document.getElementById('cNum').textContent=maskNum(u.card.num);
+    document.getElementById('cOwner').textContent=u.card.own.toUpperCase();
+    document.getElementById('cBal').textContent=fmt(bal);
+  } else {show2('nc','flex');show2('cc','none');}
+
+  const inc=(u.txs||[]).filter(t=>TYPES[t.type].dir==='in').reduce((s,t)=>s+t.amt,0);
+  const exp=(u.txs||[]).filter(t=>TYPES[t.type].dir==='out').reduce((s,t)=>s+t.amt,0);
+  document.getElementById('sIn').textContent=fmt(inc)+' so\'m';
+  document.getElementById('sOut').textContent=fmt(exp)+' so\'m';
+
+  renderTxs(u,'txHome',5);
+  renderTxs(u,'txAll',100);
+  renderNotifs(u);
+}
+function renderTxs(u,el,limit){
+  const c=document.getElementById(el);
+  const txs=(u.txs||[]).slice(0,limit);
+  if(!txs.length){c.innerHTML='<div class="empty"><span>🧾</span>Hali to\'lovlar yo\'q</div>';return;}
+  c.innerHTML=txs.map(t=>{
+    const cfg=TYPES[t.type];
+    const d=new Date(t.date).toLocaleString('uz-UZ');
+    return `<div class="txi">
+      <div class="txic ${t.type}">${cfg.ic}</div>
+      <div class="txi-inf"><div class="txi-n">${t.note||cfg.lbl}</div><div class="txi-d">${d}</div></div>
+      <div class="txi-a ${cfg.dir==='out'?'out':'inn'}">${cfg.dir==='out'?'−':'+'}${fmt(t.amt)} so'm</div>
+    </div>`;
+  }).join('');
+}
+function renderNotifs(u){
+  const el=document.getElementById('notifList');
+  const dot=document.getElementById('ndot');
+  const txs=(u.txs||[]).slice(0,20);
+  if(!txs.length){el.innerHTML='<div class="empty"><span>🔔</span>Bildirishnomalar yo\'q</div>';dot.style.display='none';return;}
+  dot.style.display='block';
+  el.innerHTML=txs.map(t=>{
+    const cfg=TYPES[t.type];
+    const d=new Date(t.date).toLocaleString('uz-UZ');
+    return `<div class="txi">
+      <div class="txic ${t.type}">${cfg.ic}</div>
+      <div class="txi-inf"><div class="txi-n">${cfg.dir==='out'?'To\'lov':'Kirim'}: ${t.note||cfg.lbl}</div><div class="txi-d">${d} · 📨 SMS yuborildi</div></div>
+      <div class="txi-a ${cfg.dir==='out'?'out':'inn'}">${cfg.dir==='out'?'−':'+'}${fmt(t.amt)} so'm</div>
+    </div>`;
+  }).join('');
+}
+
+// ══ TRANSPORT TAP ════════════════════════════════════════
+async function tap(type){
+  const u=S.cur();
+  if(!u){toast('Avval kiring','err');return;}
+  if(!u.card){toast('Avval karta ulang 💳','err');openModal('mCard');return;}
+  const amt=PRICE[type]||1400;
+  const bal=calcBal(u);
+  if(bal<amt){toast('Balans yetarli emas 💰','err');return;}
+  const cfg=TYPES[type];
+  const tx={id:Date.now(),type,amt,note:cfg.lbl+' to\'lovi',date:new Date().toISOString()};
+  u.txs=[tx,...(u.txs||[])];S.upd(u);
+  const newBal=calcBal(u);
+  const ds=new Date().toLocaleString('uz-UZ');
+
+  // Show tap screen
+  document.getElementById('tsIc').textContent=cfg.ic;
+  document.getElementById('tsTitle').textContent='To\'lov amalga oshirildi!';
+  document.getElementById('tsLbl').textContent=cfg.lbl+' to\'lovi';
+  document.getElementById('tsAmt').textContent='− '+fmt(amt)+' so\'m';
+  document.getElementById('tsBal').textContent='Qolgan balans: '+fmt(newBal)+' so\'m';
+  const ts=document.getElementById('tapScreen');
+  ts.classList.add('show');
+  setTimeout(()=>{ts.classList.remove('show');renderAll(u);},2800);
+
+  // SMS
+  const msg=
+    `${cfg.ic} <b>Atto – ${cfg.lbl} to'lovi</b>\n\n`+
+    `💳 Karta: <code>${maskNum(u.card.num)}</code>\n`+
+    `➖ <b>Yechildi:</b> ${fmt(amt)} so'm\n`+
+    `💰 <b>Qolgan balans:</b> ${fmt(newBal)} so'm\n`+
+    `📅 <b>Sana:</b> ${ds}\n\n`+
+    `<i>— ${BOT}</i>`;
+  const ok=await tg(u.tg,msg);
+  if(!ok&&u.tg) toast('SMS yuborishda xatolik','err');
+}
+
+// ══ CARD ════════════════════════════════════════════════
+function fcmt(el){
+  let v=el.value.replace(/\D/g,'').substring(0,16);
+  el.value=v.replace(/(\d{4})(?=\d)/g,'$1 ').trim();
+}
+function maskNum(n){
+  const d=(n||'').replace(/\D/g,'');
+  return d.substring(0,4)+' •••• •••• '+d.substring(12,16);
+}
+async function saveCard(){
+  const u=S.cur();
+  const num=v('cNum2').replace(/\s/g,'');
+  const own=v('cOwn2')||u.name;
+  const bal=parseFloat(document.getElementById('cBal2').value)||0;
+  if(!u){toast('Avval kiring','err');return;}
+  if(num.length<16){toast('16 raqamli karta kiriting','err');return;}
+  u.card={num,own,init:bal};S.upd(u);
+  closeM(null,'mCard');renderAll(u);
+  const msg=
+    `💳 <b>Atto – Karta ulandi!</b>\n\n`+
+    `🔢 <code>${maskNum(num)}</code>\n`+
+    `👤 ${own.toUpperCase()}\n`+
+    `💰 Balans: ${fmt(bal)} so'm\n\n`+
+    `Endi avtobus va metroda to'lang! 🚌🚇\n<i>— ${BOT}</i>`;
+  await tg(u.tg,msg);
+  toast('💳 Karta ulandi! SMS yuborildi 📨','ok');
+  document.getElementById('cNum2').value='';
+  document.getElementById('cBal2').value='';
+}
+
+// ══ TOPUP ═══════════════════════════════════════════════
+async function doTopup(){
+  const u=S.cur();
+  const amt=parseFloat(document.getElementById('tuAmt').value);
+  const note=v('tuNote')||'Balans to\'ldirildi';
+  if(!u||!u.card){toast('Avval karta ulang','err');return;}
+  if(!amt||amt<100){toast('Kamida 100 so\'m','err');return;}
+  const tx={id:Date.now(),type:'income',amt,note,date:new Date().toISOString()};
+  u.txs=[tx,...(u.txs||[])];S.upd(u);
+  closeM(null,'mTopup');renderAll(u);
+  const bal=calcBal(u);
+  const msg=
+    `💵 <b>Atto – Balans to'ldirildi</b>\n\n`+
+    `💳 <code>${maskNum(u.card.num)}</code>\n`+
+    `➕ <b>Kirim:</b> ${fmt(amt)} so'm\n`+
+    `💰 <b>Balans:</b> ${fmt(bal)} so'm\n`+
+    `📝 ${note}\n<i>— ${BOT}</i>`;
+  await tg(u.tg,msg);
+  toast(`✅ +${fmt(amt)} so'm qo'shildi! 📨`,'ok');
+  document.getElementById('tuAmt').value='';
+  document.getElementById('tuNote').value='';
+}
+
+// ══ HELPERS ═════════════════════════════════════════════
+function calcBal(u){
+  const init=u.card?.init||0;
+  return(u.txs||[]).reduce((s,t)=>TYPES[t.type].dir==='in'?s+t.amt:s-t.amt,init);
+}
+function fmt(n){return Math.round(n).toLocaleString('ru-RU');}
+function v(id){return document.getElementById(id).value.trim();}
+function show(id,on){document.getElementById(id)?.classList[on?'add':'remove']('active');}
+function show2(id,d){const el=document.getElementById(id);if(el)el.style.display=d;}
+
+// nav
+const NAV_VIEWS=['vHome','vHistory','mCard','vProfile'];
+function navTo(i){
+  document.querySelectorAll('.ni').forEach((el,j)=>el.classList.toggle('on',j===i));
+  if(i===2){openModal('mCard');return;}
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.getElementById(NAV_VIEWS[i]).classList.add('active');
+  if(NAV_VIEWS[i]==='vHome')document.getElementById('vHome').classList.add('home');
+  const u=S.cur();if(u)renderAll(u);
+}
+
+let viewStack=['vHome'];
+function goView(id){
+  viewStack.push(id);
+  document.querySelectorAll('.view:not(#vHome)').forEach(v=>v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const u=S.cur();if(u)renderAll(u);
+}
+function goBack(){
+  viewStack.pop();
+  document.querySelectorAll('.view:not(#vHome)').forEach(v=>v.classList.remove('active'));
+  const prev=viewStack[viewStack.length-1];
+  if(prev&&prev!=='vHome')document.getElementById(prev).classList.add('active');
+}
+
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeM(e,id){if(e&&e.target!==document.getElementById(id))return;document.getElementById(id).classList.remove('open');}
+
+function toast(msg,type='inf'){
+  const el=document.createElement('div');
+  el.className=`tst ${type}`;el.textContent=msg;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(()=>el.remove(),3800);
+}
+
+// ══ INIT ════════════════════════════════════════════════
+setTimeout(()=>{
+  document.getElementById('vSplash').style.display='none';
+  const u=S.cur();
+  if(u){show('vHome',true);renderAll(u);chkTg();}
+  else show('vAuth',true);
+},1700);
+</script>
+</body>
+</html>
